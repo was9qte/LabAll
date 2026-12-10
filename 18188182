@@ -12,3 +12,16 @@ FROM Import3_PizzaIngredients src -- <-- ЗАМЕНИТЕ на имя исход
 JOIN Import3_Pizza p ON src.PizzaName = p.PizzaName -- <-- ЗАМЕНИТЕ PizzaName на имя столбца с пиццами
 CROSS APPLY STRING_SPLIT(src.Ingredients, ',') split_data -- <-- ЗАМЕНИТЕ Ingredients на имя столбца с ингредиентами
 JOIN Import3_Ingredient i ON TRIM(split_data.value) = i.IngredientName;
+
+
+
+
+-- Удаляем старую таблицу
+IF OBJECT_ID('dbo.Import3_Ingredient', 'U') IS NOT NULL 
+    DROP TABLE dbo.Import3_Ingredient;
+
+-- Создаем заново, с автоинкрементным ID
+CREATE TABLE Import3_Ingredient (
+    IngredientID INT IDENTITY(1,1) PRIMARY KEY,
+    IngredientName NVARCHAR(100) NOT NULL
+);
