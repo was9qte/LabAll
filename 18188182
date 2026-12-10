@@ -1,0 +1,14 @@
+INSERT INTO Import3_Ingredient (IngredientName)
+SELECT DISTINCT TRIM(value)
+FROM Import3_PizzaIngredients -- <-- ЗАМЕНИТЕ на точное имя вашей исходной таблицы
+CROSS APPLY STRING_SPLIT(Ingredients, ','); -- <-- ЗАМЕНИТЕ Ingredients на имя столбца с ингредиентами
+
+
+INSERT INTO Import3_Composition (PizzaID, IngredientID)
+SELECT DISTINCT 
+    p.PizzaID, 
+    i.IngredientID
+FROM Import3_PizzaIngredients src -- <-- ЗАМЕНИТЕ на имя исходной таблицы
+JOIN Import3_Pizza p ON src.PizzaName = p.PizzaName -- <-- ЗАМЕНИТЕ PizzaName на имя столбца с пиццами
+CROSS APPLY STRING_SPLIT(src.Ingredients, ',') split_data -- <-- ЗАМЕНИТЕ Ingredients на имя столбца с ингредиентами
+JOIN Import3_Ingredient i ON TRIM(split_data.value) = i.IngredientName;
